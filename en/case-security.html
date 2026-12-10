@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<!-- JuneAI — 침투경로 및 취약점 분석 (2026-12-10) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack Path and Vulnerability Analysis — JuneAI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --blue:#1a73e8;--blue-dark:#1557b0;--blue-soft:#e8f0fe;
+    --ink:#202124;--ink-2:#5f6368;--line:#dadce0;--bg:#fff;--bg-2:#f8f9fa;
+    --radius:12px;--shadow:0 1px 2px rgba(60,64,67,.1),0 1px 3px 1px rgba(60,64,67,.08);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:'Roboto','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--ink);background:var(--bg);line-height:1.75;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:20px;height:64px}
+  .logo{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:700;letter-spacing:-.3px;text-decoration:none;color:var(--ink)}
+  .logo .mark{width:28px;height:28px;border-radius:8px;background:rgba(26,115,232,.55);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700}
+  .nav .spacer{flex:1}
+  .back{color:var(--ink-2);text-decoration:none;font-size:14px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+  .back:hover{color:var(--blue)}
+  .a-hero{background:linear-gradient(180deg,var(--blue-soft),#fff);border-bottom:1px solid var(--line);padding:56px 0 44px}
+  .a-hero .wrap{max-width:880px}
+  .kicker{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 12px;border-radius:100px;background:#fff;border:1px solid var(--line);color:var(--blue-dark);font-size:12px;font-weight:600;margin-bottom:18px}
+  .a-hero h1{font-size:clamp(26px,3.6vw,40px);line-height:1.22;letter-spacing:-1px;font-weight:700;margin:0 0 20px}
+  .lead{font-size:clamp(15px,1.7vw,17px);color:var(--ink);background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:10px;padding:18px 20px;margin:0}
+  .lead strong{color:var(--blue-dark)}
+  .article{max-width:880px;margin:0 auto;padding:44px 24px 72px}
+  .article h2{font-size:clamp(20px,2.4vw,27px);line-height:1.3;letter-spacing:-.5px;font-weight:700;margin:48px 0 14px;padding-top:8px}
+  .article h2:first-child{margin-top:0}
+  .article h3{font-size:clamp(17px,2vw,20px);font-weight:700;letter-spacing:-.3px;margin:28px 0 10px;color:var(--ink)}
+  .article h4{font-size:17px;font-weight:700;margin:24px 0 8px;color:var(--blue-dark)}
+  .article p{font-size:16px;color:#3c4043;margin:0 0 14px}
+  .article ul{margin:0 0 16px;padding-left:4px;list-style:none}
+  .article li{position:relative;padding-left:26px;margin:0 0 10px;font-size:16px;color:#3c4043}
+  .article li::before{content:'';position:absolute;left:8px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  .article strong{color:var(--ink);font-weight:700}
+  blockquote{margin:20px 0;padding:18px 20px;background:var(--blue-soft);border-radius:10px;border:1px solid #d2e3fc}
+  blockquote p{margin:0 0 8px;color:#1b3a63}
+  blockquote p:last-child{margin:0}
+  blockquote strong{color:var(--blue-dark)}
+  /* 본문 화면 캡처 — 브라우저 크롬을 걷어낸 이미지 */
+  figure.shot{margin:18px 0 26px}
+  figure.shot figcaption{font-size:15px;color:var(--ink-2);font-weight:500;margin:0 0 8px}
+  figure.shot img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow)}
+  /* 비교 표 */
+  .cmp{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:15px}
+  .cmp th,.cmp td{border:1px solid var(--line);padding:11px 14px;text-align:left;vertical-align:top}
+  .cmp th{background:var(--bg-2);font-weight:700;color:var(--ink)}
+  .cmp td:first-child{background:#fafbfc;font-weight:600;color:var(--ink);white-space:nowrap}
+  /* 개념 카드 3장 */
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0 22px}
+  .trio .t{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 18px 16px}
+  .trio .t h4{margin:0 0 6px;font-size:16px;color:var(--blue-dark)}
+  .trio .t p{margin:0;font-size:14px;color:var(--ink-2);line-height:1.65}
+  @media(max-width:700px){ .trio{grid-template-columns:1fr} }
+  .pillfoot{border-top:1px solid var(--line);background:var(--bg-2);padding:32px 0;margin-top:20px}
+  .pillfoot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+  .pillfoot a{color:var(--blue);text-decoration:none;font-weight:600;font-size:15px}
+  .pillfoot .muted{color:var(--ink-2);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><span class="mark">J</span>JuneAI</a>
+    <span class="spacer"></span>
+    <span style="font-size:13px;font-weight:600;color:var(--ink-2);margin-right:4px"><a href="../case-security.html" style="color:var(--blue);text-decoration:none">KO</a> · <strong style="color:var(--ink)">EN</strong></span>
+    <a class="back" href="index.html">← Home</a>
+  </div>
+</header>
+
+<section class="a-hero">
+  <div class="wrap">
+    <span class="kicker">Security</span>
+    <h1>Attack Path and Vulnerability Analysis</h1>
+    <p class="lead"><strong>It draws on a map where the intruder came in, which way they went, and how far they got.</strong><br>
+      Then the AI analyzes <strong>which weak point let them through</strong> along that path, and explains <strong>what to block first</strong>.</p>
+  </div>
+</section>
+
+<article class="article">
+
+  <h2>1. Two things you must know after a security incident</h2>
+  <p>When a security incident happens, two questions come first.</p>
+  <ul>
+    <li><strong>Attack path</strong> — where they came in, which way they went, and how far they got.</li>
+    <li><strong>Vulnerability</strong> — which weak point let them through.</li>
+  </ul>
+  <p>The trouble is that the answer <strong>is not in one place</strong>. Network records, server records, and security logs sit in different systems.
+     Security equipment raises alerts, but it does not connect alert to alert and <strong>show them as one path</strong>.
+     So several experts spend days matching records before the whole picture appears. Meanwhile it is hard even to be sure whether the intruder is still inside.</p>
+  <blockquote><p>The operations problem and the security problem share the same root: <strong>there is no "map" to connect the scattered signals</strong>.</p></blockquote>
+
+  <h2>2. Think of a building's security system</h2>
+  <p>The principle is the same as a building's security system. There is always a <strong>floor plan</strong> showing every corridor and door.
+     When an alarm goes off in a room, that room is marked on the plan. Connect the marked rooms along the corridors and <strong>the route the intruder took</strong> appears.</p>
+  <div class="trio">
+    <div class="t"><h4>Trunk — the floor plan</h4><p>How systems communicate with each other is always drawn as a map.</p></div>
+    <div class="t"><h4>Branches — rooms with alarms</h4><p>Evidence is attached to the map only where a problem is found.</p></div>
+    <div class="t"><h4>Fruit — the route taken</h4><p>The points with evidence are connected into an attack path, which the AI reads and explains.</p></div>
+  </div>
+
+  <h2>3. Built in three steps</h2>
+  <h3>① Network flows are always drawn as a map</h3>
+  <p>How systems communicate — <strong>who connected to whom, and whether that connection was allowed or blocked</strong> — is drawn automatically.
+     This map exists even when there is no incident. Normally it simply stays clean.</p>
+  <h3>② Evidence is attached only where a problem is found</h3>
+  <p>When suspicious behavior inside a server (an unusual command, access to a sensitive file, and so on) or a detection in the security logs appears,
+     that evidence is attached to <strong>the matching service and connection</strong> on the map. Not every signal is collected. <strong>Only the signals you need are switched on</strong>, which keeps it light and affordable.</p>
+  <h3>③ The AI reads the map and explains</h3>
+  <p>Connecting the points that carry evidence produces the "attack path". The AI reads this map and explains in plain language
+     <strong>where they came in, which point on the way was weak, and what to block first</strong>.</p>
+
+  <figure class="shot">
+    <figcaption>Services and resources are drawn as a connected map, together with the state of the selected service. Attack path analysis adds security evidence to this map.</figcaption>
+    <img src="../img/sec-map.png" alt="Service and resource map with signals" loading="lazy">
+  </figure>
+
+  <h2>4. Attack path — where they came in and how far they got</h2>
+  <p>An attack path is viewed in two directions.</p>
+  <ul>
+    <li><strong>Forward</strong> — from the breached point, <strong>where it can spread</strong>. This shows how far the damage can reach.</li>
+    <li><strong>Backward</strong> — <strong>who reached the affected point, and by which route</strong>. This finds where they first came in.</li>
+  </ul>
+  <p>A connection that never existed before, or a connection that should have been blocked but was allowed, is <strong>itself a sign of intrusion</strong>.</p>
+
+  <figure class="shot">
+    <figcaption>Paths spreading out from one point, shown on the map and as a list. In attack path analysis this answers "how far can it spread?"</figcaption>
+    <img src="../img/sec-path-down.png" alt="Paths spreading out from one point" loading="lazy">
+  </figure>
+
+  <figure class="shot">
+    <figcaption>Tracing backward to see who reached a given point and by which route. In attack path analysis this answers "where did they come in?"</figcaption>
+    <img src="../img/sec-path-up.png" alt="Tracing a path backward" loading="lazy">
+  </figure>
+
+  <h2>5. Vulnerability analysis — which point was weak</h2>
+  <p>Once the path is found, the next question is <strong>why it was possible</strong>. Vulnerability analysis looks for two things.</p>
+  <ul>
+    <li><strong>Weak points exposed by this incident</strong> — a connection left open with no blocking policy, traffic that should have been blocked but was allowed,
+        an entry point exposed to the outside. These are weaknesses confirmed by facts on the map.</li>
+    <li><strong>Known vulnerabilities and attack techniques</strong> — using the type and version of the software running along the path, the open ports, and the commands that were executed as clues,
+        the AI compares them with the vulnerabilities and attack techniques it already knows. No separate scanning tool has to be added.</li>
+  </ul>
+  <blockquote><p><strong>The result is presented honestly, in two parts.</strong> <strong>Confirmed facts</strong> backed by evidence on the map are marked separately from what the AI <strong>estimates</strong> from its knowledge (items that need checking).
+     The person in charge sees at once what is certain and what still needs to be verified.</p></blockquote>
+
+  <figure class="shot">
+    <figcaption>The AI records, step by step, which evidence it used and how much each piece contributed. Security analysis leaves its evidence in the same way.</figcaption>
+    <img src="../img/sec-evidence.png" alt="Record of the evidence behind an AI judgment" loading="lazy">
+  </figure>
+
+  <h2>6. An example — one night</h2>
+  <p>On a company's web server, a command runs that never ran before. Soon after, that server connects to an internal server it does not normally talk to,
+     and the internal server queries a database. Seen separately, these are just <strong>three small alerts</strong>.</p>
+  <p>JuneAI connects the three points into one line on the map and reports as follows.</p>
+  <blockquote>
+    <p>A path is confirmed from outside into the web server, through the internal server, and on to the database. <strong>(Confirmed fact)</strong></p>
+    <p>There was no policy blocking traffic between the web server and the internal server. <strong>(Confirmed fact)</strong></p>
+    <p>The software version used on the web server may have a known vulnerability. <strong>(Estimate — needs checking)</strong></p>
+    <p>Blocking traffic on this segment and inspecting that software is recommended.</p>
+  </blockquote>
+  <p>The person in charge sees the whole picture and the to-do list in <strong>minutes</strong>, not days.</p>
+
+  <h2>7. What changes</h2>
+  <table class="cmp">
+    <thead><tr><th>Item</th><th>Today</th><th>JuneAI</th></tr></thead>
+    <tbody>
+      <tr><td>Finding the attack path</td><td>Experts match scattered records for days</td><td>Confirmed on the map within minutes</td></tr>
+      <tr><td>Finding the vulnerability</td><td>Alerts exist, but why it happened is investigated separately</td><td>Weak points and the order to block them are presented together</td></tr>
+      <tr><td>Evidence</td><td>Depends on experience and guesswork</td><td>Confirmed facts and estimates are marked separately</td></tr>
+      <tr><td>Tools</td><td>Operations and security tools bought and run separately</td><td>Security on the same map used for operations</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8. Operations and security on one map</h2>
+  <p>This is not one more product. It <strong>reuses</strong> the map and tracing capability JuneAI already builds for operations.
+     The same method that finds where a failure started and how it spread finds where an intrusion came in and how far it went.</p>
+  <ul>
+    <li><strong>Your current security tools stay as they are.</strong> Their alerts are connected on the map and shown as a path.</li>
+    <li><strong>There is almost nothing new to build.</strong> The JuneAI connection already made for operations is used as is.</li>
+    <li><strong>Only the signals you need are chosen.</strong> Not everything is collected, so it stays light.</li>
+  </ul>
+  <blockquote><p><strong>Current status</strong> — attack path and vulnerability analysis has been designed and is <strong>under development</strong>.</p></blockquote>
+
+</article>
+
+<div class="pillfoot">
+  <div class="wrap">
+    <a href="index.html">← Back to home</a>
+    <span class="muted">JuneAI · Autonomous Operations Decision AI Platform</span>
+  </div>
+</div>
+</body>
+</html>

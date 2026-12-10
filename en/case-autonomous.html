@@ -185,13 +185,25 @@
   <h3>(3) MCP is useful, but it is not autonomous operations in itself</h3>
   <p>Connecting tools in a way such as <strong>MCP (Model Context Protocol)</strong> to call APIs or SQL is very useful. But MCP is only <strong>"a channel that connects the AI so it can use tools"</strong>; it does not in itself <strong>guarantee autonomous operations and self-healing.</strong> Handing over the tools and judging on one's own to use those tools in the right place at the right time are problems of a different order.</p>
 
-  <h2>8. In Summary — The Future of Operations JuneAI Envisions</h2>
+  <h2>8. JuneAI Runs Itself Autonomously — The Clearest Proof</h2>
+  <p>There is one <strong>clearest proof</strong> behind this whole story: <strong>JuneAI uses, on itself, the very autonomous operation it offers to customers.</strong> This is what people call <em>dogfooding</em> — using what you built, yourself, first.</p>
+  <p>JuneAI is built as a <strong>multi-tenant SaaS</strong>, where many customers share one platform. And its internals — the observability stack, per-tenant isolation, all the way to AI model serving — are run with the exact same <strong>"autonomous + direct operation" that we sell to customers.</strong></p>
+  <ul>
+    <li><strong>Important decisions and changes run as direct operation</strong> — people verify and decide through dashboards and the chatbot.</li>
+    <li><strong>Nights, holidays, and repetitive responses run as autonomous operation</strong> — ontology and agents detect, analyze, and act on their own.</li>
+  </ul>
+  <p>In other words, the "people by day, AI by night" model JuneAI envisions runs every day on <strong>JuneAI's own infrastructure</strong>, nowhere else first.</p>
+  <blockquote><p><strong>Why this is the strongest proof:</strong> nothing guarantees a product like using it with your own hands every day. If the autonomous operation did not work, we would be the first unable to use it. So the fact that <strong>"JuneAI runs itself autonomously"</strong> is both the <strong>proof</strong> that autonomous operation actually works, and the <strong>result</strong> that it has reached product-grade maturity.</p></blockquote>
+  <p>Just as a chef eats their own cooking in their own restaurant, JuneAI validates the operating model it built first, and closest to home.</p>
+
+  <h2>9. In Summary — The Future of Operations JuneAI Envisions</h2>
   <ul>
     <li><strong>Two modes, one platform</strong> — human-led direct operations and AI-led autonomous operations, switched freely to fit the situation.</li>
     <li><strong>People by day, AI by night</strong> — the one in charge of operations changes with the operator's working hours.</li>
     <li><strong>The engine of autonomous operations is ontology and agents</strong> — the AI reads the map of operations and moves on its own.</li>
     <li><strong>The aides of direct operations are anomaly detection and a chatbot</strong> — they back up human judgment with data.</li>
     <li><strong>Trustworthy knowledge is key</strong> — clear away unorganized material, and leave room for the AI to think on its own.</li>
+    <li><strong>It runs itself autonomously</strong> — JuneAI uses, every day, the autonomous operation it sells. The clearest proof.</li>
   </ul>
   <blockquote><p>JuneAI is <strong>the cruise control that eases the human hand</strong>, and, when needed, <strong>the full self-driving that takes over the wheel</strong>.</p></blockquote>
 
